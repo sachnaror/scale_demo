@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scale Demo Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            padding: 16px;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn.active {
+            background-color: #0d6efd !important;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .panel {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+
+        table {
+            background: white;
+        }
+
+        .small-muted {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<h3>Scale Demo</h3>
+
+<!-- ACTIONS -->
+<div class="panel mb-3">
+    <h5>Actions</h5>
+
+    <div class="action-bar mb-2">
+
+        <!-- Dataset size -->
+        <div class="btn-group">
+            <button id="btn300" class="btn btn-outline-secondary btn-sm"
+                    onclick="seed(300)">300</button>
+            <button id="btn3000" class="btn btn-outline-secondary btn-sm"
+                    onclick="seed(3000)">3,000</button>
+            <button id="btn300k" class="btn btn-outline-secondary btn-sm"
+                    onclick="seed(300000)">3,00,000</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="btn-group">
+            <button class="btn btn-outline-primary btn-sm"
+                    onclick="runNoPagination()">No Pagination</button>
+            <button class="btn btn-outline-success btn-sm"
+                    onclick="runPagination()">With Pagination</button>
+        </div>
+
+        <!-- Search -->
+        <input id="searchBox"
+               class="form-control form-control-sm"
+               style="width:160px"
+               placeholder="Search name">
+
+        <button class="btn btn-outline-dark btn-sm"
+                onclick="runSearch()">Search</button>
+
+        <!-- Bulk -->
+        <button class="btn btn-outline-danger btn-sm"
+                onclick="runBulk()">Bulk Delete</button>
+    </div>
+
+    <div id="datasetStatus" class="small-muted"></div>
+    <div id="resultInfo" class="small-muted mt-1"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="row">
+    <!-- LEFT: DATA TABLE -->
+    <div class="col-7">
+        <div class="panel">
+            <h6>Data</h6>
+            <table id="dataTable" class="table table-sm table-bordered">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Amount</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RIGHT: PERFORMANCE LOG -->
+    <div class="col-5">
+        <div class="panel">
+            <h6>Performance Log</h6>
+            <table class="table table-sm table-bordered">
+                <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Rows</th>
+                    <th>Server (s)</th>
+                    <th>Reason</th>
+                </tr>
+                </thead>
+                <tbody id="perfTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+    function renderTable(rows) {
+        const body = document.querySelector("#dataTable tbody");
+        body.innerHTML = "";
+
+        if (!rows || rows.length === 0) {
+            body.innerHTML = "<tr><td colspan='3' class='text-center'>No data</td></tr>";
+            return;
+        }
+
+        rows.forEach(r => {
+            body.innerHTML += `
+                <tr>
+                    <td>${r.name}</td>
+                    <td>${r.email}</td>
+                    <td>${r.amount}</td>
+                </tr>`;
+        });
+    }
+
+    function run(endpoint) {
+        const start = performance.now();
+
+        fetch(endpoint)
+            .then(r => r.json())
+            .then(data => {
+                renderTable(data.rows || []);
+                const end = performance.now();
+
+                document.getElementById("resultInfo").innerText =
+                    `Server: ${data.server_time}s | Client: ${((end - start) / 1000).toFixed(2)}s | ${data.reason}`;
+
+                loadPerf();
+            });
+    }
+
+    function runNoPagination() {
+        run("/api/no-pagination/");
+    }
+
+    function runPagination() {
+        run("/api/pagination/");
+    }
+
+    function runSearch() {
+        const q = document.getElementById("searchBox").value;
+        run(`/api/search/?q=${q}`);
+    }
+
+    function runBulk() {
+        run("/api/bulk-delete/");
+    }
+
+    function loadPerf() {
+        fetch("/api/performance/")
+            .then(r => r.json())
+            .then(rows => {
+                const t = document.getElementById("perfTable");
+                t.innerHTML = "";
+                rows.forEach(r => {
+                    t.innerHTML += `
+                        <tr>
+                            <td>${r.action_type}</td>
+                            <td>${r.rows_affected}</td>
+                            <td>${r.server_time}</td>
+                            <td>${r.description}</td>
+                        </tr>`;
+                });
+            });
+    }
+
+    function seed(size) {
+        if (!confirm(`Seed ${size} rows? This will reset data.`)) return;
+
+        fetch("/api/seed/", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: `size=${size}`
+        })
+            .then(r => r.json())
+            .then(data => {
+                alert(`${data.message} (took ${data.time}s)`);
+                highlight(size);
+                loadPerf();
+            });
+    }
+
+    function highlight(size) {
+        ["300", "3000", "300k"].forEach(id => {
+            const btn = document.getElementById("btn" + id);
+            if (btn) btn.classList.remove("active");
+        });
+
+        if (size === 300) btn300.classList.add("active");
+        if (size === 3000) btn3000.classList.add("active");
+        if (size === 300000) btn300k.classList.add("active");
+
+        document.getElementById("datasetStatus").innerText =
+            `Currently testing with ${size.toLocaleString()} rows`;
+    }
+
+    function loadDatasetStatus() {
+        fetch("/api/dataset-status/")
+            .then(r => r.json())
+            .then(d => highlight(d.active_size));
+    }
+
+    loadDatasetStatus();
+    loadPerf();
+</script>
+
+</body>
+</html>
