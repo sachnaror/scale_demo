@@ -214,4 +214,9 @@ Happy coding! 🎯🔥
 
 ## End Result
 
-<img width="600" height="400" alt="im<img width="600" height="400" alt="cloudwatch" src="https://github.com/user-attachments/assets/adb8d658-e175-410a-9274-ca87a8495ff0" />
+<p align="left">
+  <img src="https://github.com/user-attachments/assets/adb8d658-e175-410a-9274-ca87a8495ff0"
+       width="600"
+       height="400"
+       alt="cloudwatch" />
+</p>
