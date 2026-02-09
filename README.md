@@ -48,7 +48,7 @@ Key ideas:
 - Permission resolution is a performance problem, not just a security problem
 - Cost is also a scale risk (emails, OTPs, reports)
 - Observability is as important as optimization
-
+<!--
 ---
 
 ## 📥 Video Explainer (Placeholder)
@@ -60,7 +60,7 @@ Key ideas:
     width="600"
   />
 </a>
-
+-->
 ---
 
 ## 🗂 Project Directory Structure
