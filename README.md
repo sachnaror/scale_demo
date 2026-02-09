@@ -5,9 +5,7 @@
 ![Status](https://img.shields.io/badge/Status-Local%20Simulation-orange)
 ![Observability](https://img.shields.io/badge/Observability-CloudWatch%20Ready-purple)
 
-A practical, hands-on demo to **identify, reproduce, and explain scale-related risks**
-in data-heavy SaaS applications (Mongo / Django / React-style architectures),
-*before* they hit production.
+
 
 ---
 
