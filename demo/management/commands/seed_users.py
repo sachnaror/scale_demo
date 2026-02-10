@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from demo.services.seed_service import seed_investors
+from demo.services.seed_service import seed_users
 
 
 class Command(BaseCommand):
@@ -8,5 +8,5 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         count = options["count"]
-        seed_investors(count)
-        self.stdout.write(self.style.SUCCESS(f"Seeded {count} investors"))
+        seed_users(count)
+        self.stdout.write(self.style.SUCCESS(f"Seeded {count} users"))

@@ -82,7 +82,7 @@ scale_demo/
 │   │   └── seed_service.py
 │   ├── management/
 │   │   └── commands/
-│   │       └── seed_investors.py
+│   │       └── seed_users.py
 │   ├── static/
 │   │   └── demo/
 │   │       ├── style.css
@@ -103,7 +103,7 @@ scale_demo/
 
 The system works with **synthetic dummy data** generated via management commands:
 
-- Investor records (name-based for simplicity)
+- user records (name-based for simplicity)
 - Dataset sizes:
   - 300 rows
   - 3,000 rows
@@ -166,7 +166,7 @@ This allows teams to connect **local scale simulations** directly to **productio
 ```bash
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_investors --count 3000
+python manage.py seed_users --count 3000
 python manage.py runserver
 ```
 
@@ -180,8 +180,8 @@ http://127.0.0.1:8000/
 ## 🔍 Example Management Commands
 
 ```bash
-python manage.py seed_investors --count 3000
-python manage.py seed_investors --count 300000
+python manage.py seed_users --count 3000
+python manage.py seed_users --count 300000
 ```
 
 ---
